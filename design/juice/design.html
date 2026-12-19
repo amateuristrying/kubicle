@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kubicle — Your job search, in focus.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f6f5f6;
+      --bg-alt: #f7f7f7;
+      --bg-white: #ffffff;
+
+      --ink-primary: #171717;
+      --ink-card: #111111;
+      --ink-active: #222222;
+      --ink-intro: #858585;
+      --ink-muted: #888888;
+      --ink-subtle: #999999;
+
+      --rule-nav: #e5e5e5;
+      --rule-hero: #e6e6e6;
+      --rule-band: #dddddd;
+      --rule-card: #eeeeee;
+
+      --blue-hero: #1955d6;
+      --blue-dots: #2159d6;
+      --blue-scan: #2359c8;
+      --blue-save: #2459c7;
+      --blue-spine: #2159c8;
+      --blue-ai: #2563eb;
+      --blue-organize: #a0baf3;
+      --blue-chip-bg: #e4edff;
+      --blue-chip-ink: #345590;
+      --blue-tab-bg: #e6efff;
+      --blue-bar-bg: #eff5ff;
+
+      --badge-bg: #d4d4d4;
+      --badge-ink: #444444;
+
+      --dot-ghost: #b7c4d8;
+      --dot-closing: #cbd0d6;
+
+      --font-serif: 'Tinos', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --frame-max: 1296px;
+      --frame-margin: 5%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Engineering sheet frame */
+    .frame {
+      width: 90%;
+      max-width: var(--frame-max);
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+    }
+
+    /* 6px solid square corner ticks */
+    .tick {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background-color: var(--rule-band);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .tick--hero {
+      background-color: var(--rule-hero);
+    }
+
+    .tick--tl { top: -3px; left: -3px; }
+    .tick--tr { top: -3px; right: -3px; }
+    .tick--bl { bottom: -3px; left: -3px; }
+    .tick--br { bottom: -3px; right: -3px; }
+
+    /* Buttons */
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ink-primary);
+      color: var(--bg-white);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 7px 12px;
+      border-radius: 0;
+      transition: background-color 150ms ease, transform 100ms ease;
+    }
+
+    .btn-dark:hover {
+      background-color: var(--ink-active);
+    }
+
+    .btn-dark:active {
+      transform: translateY(1px);
+    }
+
+    /* Brand mark + wordmark */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .brand__wordmark {
+      font-family: var(--font-sans);
+      font-size: 30px;
+      line-height: 34px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: var(--ink-primary);
+    }
+
+    /* Navigation */
+    .nav-wrap {
+      background-color: var(--bg-alt);
+      border-bottom: 1px solid var(--rule-nav);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav__left {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 38px;
+      margin-left: 45px;
+      list-style: none;
+    }
+
+    .nav__link {
+      position: relative;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--ink-muted);
+      padding: 6px 0;
+      transition: color 150ms ease;
+    }
+
+    .nav__link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 1px;
+      background-color: var(--ink-active);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 180ms ease;
+    }
+
+    .nav__link:hover {
+      color: var(--ink-active);
+    }
+
+    .nav__link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .nav__link--active {
+      color: var(--ink-active);
+    }
+
+    .nav__link--active::after {
+      transform: scaleX(1);
+    }
+
+    /* Hero Band */
+    .hero-section {
+      padding-top: 0;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 522px;
+      display: grid;
+      grid-template-columns: 35% 25% 40%;
+      border-left: 1px solid var(--rule-hero);
+      border-right: 1px solid var(--rule-hero);
+    }
+
+    /* Animated top and bottom hero rules */
+    .hero__rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: var(--rule-hero);
+      transform-origin: left center;
+      z-index: 3;
+    }
+
+    .hero__rule--top { top: 0; }
+    .hero__rule--bottom { bottom: 0; }
+
+    .hero__col {
+      position: relative;
+    }
+
+    .hero__col--left {
+      padding: 46px 32px 46px 38px;
+      border-right: 1px solid var(--rule-hero);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .hero__headline {
+      font-family: var(--font-serif);
+      font-size: clamp(82px, 7.6vw, 112px);
+      line-height: 1.02;
+      font-weight: 400;
+      letter-spacing: -3.8px;
+      color: var(--ink-primary);
+    }
+
+    .hero__line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 4px;
+      margin-bottom: -4px;
+    }
+
+    .hero__line {
+      display: block;
+    }
+
+    .hero__line--accent {
+      font-style: italic;
+      color: var(--blue-hero);
+    }
+
+    .hero__col--mid {
+      padding: 100px 32px 46px 38px;
+      border-right: 1px solid var(--rule-hero);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero__intro {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: var(--ink-intro);
+      max-width: 280px;
+      margin-bottom: 70px;
+    }
+
+    .hero__col--right {
+      position: relative;
+      overflow: hidden;
+      min-height: 522px;
+      background-color: var(--bg-paper);
+    }
+
+    .hero__canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Feature Bands (Scan, Organize, Save) */
+    .band-wrap {
+      background-color: var(--bg-paper);
+    }
+
+    .band-wrap--save {
+      background-color: var(--bg-alt);
+    }
+
+    .band {
+      position: relative;
+      min-height: 590px;
+      border-left: 1px solid var(--rule-band);
+      border-right: 1px solid var(--rule-band);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .band--save {
+      overflow: hidden;
+      border-bottom: 1px solid var(--rule-band);
+    }
+
+    .band__header {
+      position: relative;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+    }
+
+    .band__header-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background-color: var(--rule-band);
+      transform-origin: left center;
+    }
+
+    .band__title {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      line-height: 44px;
+      font-weight: 400;
+      letter-spacing: -1.5px;
+    }
+
+    .band__title--scan { color: var(--blue-scan); }
+    .band__title--organize { color: var(--blue-organize); }
+    .band__title--save { color: var(--blue-save); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--badge-bg);
+      color: var(--badge-ink);
+      font-family: var(--font-sans);
+      font-size: 9px;
+      line-height: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 5px 8px;
+    }
+
+    .band__body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .band__col {
+      position: relative;
+    }
+
+    .band__col--left {
+      border-right: 1px solid var(--rule-band);
+      padding: 50px 55px;
+    }
+
+    .band__col--scan-left {
+      padding: 40px 40px;
+    }
+
+    .band__col--right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .band__col--save-right {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 40px 36px 0 36px;
+    }
+
+    .band__copy {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      line-height: 25px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      max-width: 440px;
+    }
+
+    /* Scan Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .card {
+      background-color: var(--bg-white);
+      border: 1px solid var(--rule-card);
+      padding: 25px;
+      transition: border-color 150ms ease;
+    }
+
+    .card:hover {
+      border-color: var(--rule-band);
+    }
+
+    .card__tile {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ink-card);
+      color: var(--bg-white);
+      margin-bottom: 15px;
+    }
+
+    .card__tile--ai {
+      background-color: var(--bg-white);
+      border: 1px solid var(--rule-card);
+      position: relative;
+      gap: 2px;
+      width: auto;
+      display: inline-flex;
+      padding: 0 7px;
+      height: 36px;
+    }
+
+    .card__ai-badge {
+      background-color: var(--ink-active);
+      color: var(--bg-white);
+      font-size: 9px;
+      line-height: 11px;
+      font-weight: 700;
+      padding: 2px 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .card__label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .card__title {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      line-height: 28px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink-card);
+      margin-bottom: 14px;
+    }
+
+    .card__text {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* Organize Timeline Panel */
+    .timeline-panel {
+      width: 100%;
+      max-width: 478px;
+      min-height: 370px;
+      background-color: var(--bg-white);
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule-band);
+    }
+
+    .timeline-tab {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      line-height: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--blue-save);
+      padding: 4px 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .timeline-tab:hover {
+      background-color: var(--blue-bar-bg);
+    }
+
+    .timeline-tab--active {
+      background-color: var(--blue-tab-bg);
+      border-color: var(--blue-save);
+      color: var(--blue-save);
+    }
+
+    .timeline-list {
+      position: relative;
+      margin-top: 26px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      list-style: none;
+    }
+
+    .timeline-spine {
+      position: absolute;
+      left: 3px;
+      top: 4px;
+      bottom: 6px;
+      width: 2px;
+      background-color: var(--blue-spine);
+      transform-origin: top center;
+    }
+
+    .timeline-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 24px;
+    }
+
+    .timeline-row:last-child {
+      margin-top: 10px;
+    }
+
+    .timeline-node {
+      position: absolute;
+      left: -20px;
+      width: 7px;
+      height: 7px;
+      background-color: var(--blue-spine);
+    }
+
+    .timeline-label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--ink-card);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .timeline-dots {
+      flex: 1;
+      height: 6px;
+      background-image: radial-gradient(circle, var(--dot-ghost) 1.5px, transparent 1.6px);
+      background-size: 8px 6px;
+      background-repeat: repeat-x;
+      background-position: left center;
+      mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.2) 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.2) 100%);
+      transform-origin: left center;
+    }
+
+    /* Save Browser Window */
+    .browser-window {
+      width: 100%;
+      max-width: 576px;
+      aspect-ratio: 576 / 405;
+      background-color: var(--bg-white);
+      border: 3px solid var(--rule-card);
+      margin-bottom: -18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      height: 32px;
+      background-color: var(--blue-bar-bg);
+      border-bottom: 1px solid var(--rule-hero);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .browser-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .browser-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--ink-muted);
+      border-radius: 50%;
+    }
+
+    .browser-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .pictogram-canvas {
+      display: block;
+      width: 200px;
+      height: 150px;
+      image-rendering: pixelated;
+    }
+
+    /* Closing Call */
+    .closing {
+      position: relative;
+      min-height: 465px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px 25px;
+      background-color: var(--bg-paper);
+    }
+
+    .closing__headline {
+      font-family: var(--font-serif);
+      font-size: 86px;
+      line-height: 90px;
+      font-weight: 400;
+      letter-spacing: -2.5px;
+      color: var(--ink-primary);
+      max-width: 620px;
+    }
+
+    .closing__cta {
+      margin-top: 34px;
+    }
+
+    .closing__dots-wrap {
+      margin-top: 48px;
+      width: 100%;
+      max-width: 600px;
+      height: 120px;
+    }
+
+    .closing__canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Footer */
+    .footer-wrap {
+      background-color: var(--bg-paper);
+    }
+
+    .footer {
+      position: relative;
+      border-top: 1px solid var(--rule-hero);
+      display: grid;
+      grid-template-columns: 18% 31% 31% 20%;
+      min-height: 220px;
+    }
+
+    .footer__col {
+      padding: 30px 24px 36px 38px;
+    }
+
+    .footer__col--brand {
+      padding-left: 0;
+    }
+
+    .footer__col--divided {
+      border-left: 1px solid var(--rule-hero);
+    }
+
+    .footer__col--right {
+      border-left: 1px solid var(--rule-hero);
+      padding: 28px 0 36px 24px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .footer__heading {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--ink-primary);
+      margin-bottom: 22px;
+    }
+
+    .footer__list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer__list--social {
+      gap: 12px;
+    }
+
+    .footer__link {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      transition: color 150ms ease;
+    }
+
+    .footer__link:hover {
+      color: var(--ink-primary);
+    }
+
+    .footer__copyright {
+      margin-top: 15px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--ink-subtle);
+    }
+
+    /* Cropped Giant Footer Wordmark */
+    .footer-wordmark-window {
+      height: 165px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      user-select: none;
+      margin-top: 16px;
+    }
+
+    .footer-wordmark {
+      font-family: var(--font-sans);
+      font-size: clamp(82px, 16.5vw, 238px);
+      line-height: 0.9;
+      font-weight: 700;
+      letter-spacing: -0.042em;
+      color: var(--ink-primary);
+      will-change: transform;
+    }
+
+    /* Motion states (only applied when JS adds .js-anim) */
+    .js-anim .hero__rule {
+      transform: scaleX(0);
+    }
+    .js-anim .hero__rule.is-drawn {
+      transform: scaleX(1);
+      transition: transform 500ms linear;
+    }
+
+    .js-anim .hero__line {
+      transform: translateY(105%);
+    }
+    .js-anim .hero__line.is-visible {
+      transform: translateY(0);
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-anim .hero__fade {
+      opacity: 0;
+    }
+    .js-anim .hero__fade.is-visible {
+      opacity: 1;
+      transition: opacity 300ms ease;
+    }
+
+    .js-anim .band__header-rule {
+      transform: scaleX(0);
+    }
+    .js-anim .band__header-rule.is-drawn {
+      transform: scaleX(1);
+      transition: transform 400ms linear;
+    }
+
+    .js-anim .card {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .js-anim .card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 450ms ease, transform 450ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease;
+    }
+
+    .js-anim .timeline-spine {
+      transform: scaleY(0);
+    }
+    .js-anim .timeline-spine.is-drawn {
+      transform: scaleY(1);
+      transition: transform 500ms linear;
+    }
+
+    .js-anim .timeline-node {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    .js-anim .timeline-node.is-visible {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .js-anim .timeline-dots {
+      transform: scaleX(0);
+    }
+    .js-anim .timeline-dots.is-visible {
+      transform: scaleX(1);
+      transition: transform 300ms ease-out;
+    }
+
+    .js-anim .browser-window {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .js-anim .browser-window.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Responsive: Tablet (~1100px) */
+    @media (max-width: 1100px) {
+      .hero__headline {
+        font-size: 76px;
+        letter-spacing: -2.6px;
+      }
+
+      .hero__col--left {
+        padding: 38px 24px;
+      }
+
+      .hero__col--mid {
+        padding: 80px 24px 38px;
+      }
+
+      .band__col--left {
+        padding: 40px 32px;
+      }
+
+      .band__col--scan-left {
+        padding: 32px 24px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+    }
+
+    /* Responsive: Mobile (760px and below) */
+    @media (max-width: 760px) {
+      .frame {
+        width: calc(100% - 40px);
+      }
+
+      .nav {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 14px 0 8px;
+        gap: 12px;
+      }
+
+      .nav__left {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .nav__links {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 8px;
+        gap: 16px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--rule-nav);
+        padding-top: 6px;
+      }
+
+      .nav__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .hero__col--left {
+        border-right: none;
+        border-bottom: 1px solid var(--rule-hero);
+        padding: 32px 20px 24px;
+      }
+
+      .hero__headline {
+        font-size: 62px;
+        line-height: 64px;
+        letter-spacing: -2px;
+      }
+
+      .hero__col--mid {
+        border-right: none;
+        border-bottom: 1px solid var(--rule-hero);
+        padding: 28px 20px 32px;
+      }
+
+      .hero__intro {
+        margin-bottom: 28px;
+        max-width: 100%;
+      }
+
+      .hero__col--right {
+        min-height: 260px;
+        height: 260px;
+      }
+
+      .band {
+        min-height: auto;
+      }
+
+      .band__header {
+        padding: 0 20px;
+        height: 64px;
+      }
+
+      .band__title {
+        font-size: 32px;
+        line-height: 36px;
+      }
+
+      .band__body {
+        grid-template-columns: 1fr;
+      }
+
+      .band__col--left {
+        border-right: none;
+        border-bottom: 1px solid var(--rule-band);
+        padding: 32px 20px;
+      }
+
+      .band__col--scan-left {
+        padding: 24px 16px;
+      }
+
+      .band__col--right {
+        padding: 28px 16px;
+      }
+
+      .band__col--save-right {
+        padding: 28px 16px 0;
+      }
+
+      .band__copy {
+        font-size: 18px;
+        line-height: 24px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .card__title {
+        font-size: 18px;
+        line-height: 22px;
+      }
+
+      .card__text {
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      .timeline-panel {
+        max-width: 100%;
+        min-height: auto;
+        padding: 20px 16px;
+      }
+
+      .closing {
+        min-height: 380px;
+        padding: 60px 20px 20px;
+      }
+
+      .closing__headline {
+        font-size: 48px;
+        line-height: 52px;
+        letter-spacing: -1.5px;
+      }
+
+      .footer {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .footer__col {
+        padding: 24px 16px;
+      }
+
+      .footer__col--brand {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--rule-hero);
+        padding-left: 0;
+      }
+
+      .footer__col--divided {
+        border-left: none;
+      }
+
+      .footer__col--right {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid var(--rule-hero);
+        align-items: flex-start;
+        text-align: left;
+        padding-left: 0;
+      }
+
+      .footer-wordmark-window {
+        height: 76px;
+      }
+
+      .footer-wordmark {
+        font-size: 82px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .js-anim .hero__rule,
+      .js-anim .hero__line,
+      .js-anim .hero__fade,
+      .js-anim .band__header-rule,
+      .js-anim .card,
+      .js-anim .timeline-spine,
+      .js-anim .timeline-node,
+      .js-anim .timeline-dots,
+      .js-anim .browser-window {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="nav-wrap">
+    <nav class="frame nav" aria-label="Primary">
+      <div class="nav__left">
+        <a href="#" class="brand" aria-label="Kubicle Home">
+          <!-- Dotted K Logo Mark (30x30) -->
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
+            <circle cx="3" cy="3" r="2.45"/>
+            <circle cx="27" cy="3" r="2.45"/>
+            <circle cx="3" cy="9" r="2.45"/>
+            <circle cx="21" cy="9" r="2.45"/>
+            <circle cx="3" cy="15" r="2.45"/>
+            <circle cx="9" cy="15" r="2.45"/>
+            <circle cx="15" cy="15" r="2.45"/>
+            <circle cx="3" cy="21" r="2.45"/>
+            <circle cx="21" cy="21" r="2.45"/>
+            <circle cx="3" cy="27" r="2.45"/>
+            <circle cx="27" cy="27" r="2.45"/>
+          </svg>
+          <span class="brand__wordmark">Kubicle</span>
+        </a>
+        <ul class="nav__links">
+          <li><a href="#scan" class="nav__link">How it works</a></li>
+          <li><a href="#organize" class="nav__link nav__link--active">Features</a></li>
+          <li><a href="#save" class="nav__link">FAQs</a></li>
+          <li><a href="#save" class="nav__link">Privacy</a></li>
+          <li><a href="#footer" class="nav__link">Careers</a></li>
+        </ul>
+      </div>
+      <a href="#get-started" class="btn-dark">Sign in</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Band -->
+    <section class="hero-section">
+      <div class="frame hero">
+        <span class="hero__rule hero__rule--top" aria-hidden="true"></span>
+        <span class="hero__rule hero__rule--bottom" aria-hidden="true"></span>
+        <span class="tick tick--hero tick--tl" aria-hidden="true"></span>
+        <span class="tick tick--hero tick--tr" aria-hidden="true"></span>
+        <span class="tick tick--hero tick--bl" aria-hidden="true"></span>
+        <span class="tick tick--hero tick--br" aria-hidden="true"></span>
+
+        <div class="hero__col hero__col--left">
+          <h1 class="hero__headline">
+            <span class="hero__line-mask"><span class="hero__line" data-hero-line="0">Your job</span></span>
+            <span class="hero__line-mask"><span class="hero__line" data-hero-line="1">search,</span></span>
+            <span class="hero__line-mask"><span class="hero__line hero__line--accent" data-hero-line="2">in focus.</span></span>
+          </h1>
+        </div>
+
+        <div class="hero__col hero__col--mid">
+          <p class="hero__intro hero__fade">
+            Track applications, prepare for interviews and keep every follow-up in sight.
+          </p>
+          <a href="#get-started" class="btn-dark hero__fade">Get started</a>
+        </div>
+
+        <div class="hero__col hero__col--right">
+          <canvas
+            id="hero-dot-canvas"
+            class="hero__canvas"
+            role="img"
+            aria-label="Dot-matrix illustration of a person emerging from scanned blue data points"
+          ></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Band 1: Scan -->
+    <section id="scan" class="band-wrap">
+      <div class="frame band" data-band="scan">
+        <div class="band__header">
+          <h2 class="band__title band__title--scan">Scan</h2>
+          <span class="badge">Coming soon</span>
+          <span class="band__header-rule" aria-hidden="true"></span>
+          <span class="tick tick--bl" aria-hidden="true"></span>
+          <span class="tick tick--br" aria-hidden="true"></span>
+        </div>
+
+        <div class="band__body">
+          <div class="band__col band__col--left band__col--scan-left">
+            <div class="cards-grid">
+              <!-- Card 1 -->
+              <article class="card">
+                <div class="card__tile" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="13" y2="17"/>
+                  </svg>
+                </div>
+                <div class="card__label">Scanning</div>
+                <h3 class="card__title">Applications</h3>
+                <p class="card__text">Detect job applications and store them securely.</p>
+              </article>
+
+              <!-- Card 2 -->
+              <article class="card">
+                <div class="card__tile" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="1"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                    <circle cx="9" cy="15" r="1" fill="currentColor"/>
+                    <circle cx="15" cy="15" r="1" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="card__label">Tracking</div>
+                <h3 class="card__title">Interviews</h3>
+                <p class="card__text">See upcoming interviews and never miss a follow-up.</p>
+              </article>
+
+              <!-- Card 3 -->
+              <article class="card">
+                <div class="card__tile" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <line x1="12" y1="7" x2="12" y2="17"/>
+                    <path d="M15 9.5a2.5 2.5 0 0 0-2.5-2h-1a2 2 0 0 0 0 4h1a2 2 0 0 1 0 4h-1a2.5 2.5 0 0 1-2.5-2"/>
+                  </svg>
+                </div>
+                <div class="card__label">Organizing</div>
+                <h3 class="card__title">Offers</h3>
+                <p class="card__text">Compare offers side-by-side with easy decision insights.</p>
+              </article>
+
+              <!-- Card 4 -->
+              <article class="card">
+                <div class="card__tile card__tile--ai" aria-hidden="true">
+                  <span class="card__ai-badge">AI</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+                  </svg>
+                </div>
+                <div class="card__label">Learning</div>
+                <h3 class="card__title">Personalization</h3>
+                <p class="card__text">Get smarter insights as your job search evolves.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="band__col band__col--right" aria-hidden="true">
+            <!-- Empty paper column as specified -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Band 2: Organize -->
+    <section id="organize" class="band-wrap">
+      <div class="frame band" data-band="organize">
+        <div class="band__header">
+          <h2 class="band__title band__title--organize">Organize</h2>
+          <span class="band__header-rule" aria-hidden="true"></span>
+          <span class="tick tick--bl" aria-hidden="true"></span>
+          <span class="tick tick--br" aria-hidden="true"></span>
+        </div>
+
+        <div class="band__body">
+          <div class="band__col band__col--left">
+            <p class="band__copy">
+              Turn your job search into a clear timeline.
+            </p>
+          </div>
+
+          <div class="band__col band__col--right">
+            <div class="timeline-panel" role="region" aria-label="Application timeline preview">
+              <div class="timeline-tabs" role="tablist">
+                <button type="button" class="timeline-tab timeline-tab--active" role="tab" aria-selected="true" data-tab="timeline">Timeline</button>
+                <button type="button" class="timeline-tab" role="tab" aria-selected="false" data-tab="candidates">Candidates</button>
+                <button type="button" class="timeline-tab" role="tab" aria-selected="false" data-tab="companies">Companies</button>
+              </div>
+
+              <ul class="timeline-list">
+                <li class="timeline-spine" aria-hidden="true"></li>
+                <li class="timeline-row">
+                  <span class="timeline-node" aria-hidden="true"></span>
+                  <span class="timeline-label">Application Details</span>
+                  <span class="timeline-dots" aria-hidden="true"></span>
+                </li>
+                <li class="timeline-row">
+                  <span class="timeline-node" aria-hidden="true"></span>
+                  <span class="timeline-label">Interviews</span>
+                  <span class="timeline-dots" aria-hidden="true"></span>
+                </li>
+                <li class="timeline-row">
+                  <span class="timeline-node" aria-hidden="true"></span>
+                  <span class="timeline-label">Company Insights</span>
+                  <span class="timeline-dots" aria-hidden="true"></span>
+                </li>
+                <li class="timeline-row">
+                  <span class="timeline-node" aria-hidden="true"></span>
+                  <span class="timeline-label">AI Assistant</span>
+                  <span class="timeline-dots" aria-hidden="true"></span>
+                </li>
+                <li class="timeline-row">
+                  <span class="timeline-node" aria-hidden="true"></span>
+                  <span class="timeline-label">Notes &amp; Reminders</span>
+                  <span class="timeline-dots" aria-hidden="true"></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Band 3: Save -->
+    <section id="save" class="band-wrap band-wrap--save">
+      <div class="frame band band--save" data-band="save">
+        <div class="band__header">
+          <h2 class="band__title band__title--save">Save</h2>
+          <span class="band__header-rule" aria-hidden="true"></span>
+          <span class="tick tick--bl" aria-hidden="true"></span>
+          <span class="tick tick--br" aria-hidden="true"></span>
+        </div>
+
+        <div class="band__body">
+          <div class="band__col band__col--left">
+            <p class="band__copy">
+              Your data stays encrypted and private.
+            </p>
+          </div>
+
+          <div class="band__col band__col--right band__col--save-right">
+            <div class="browser-window" aria-label="Encrypted privacy preview">
+              <div class="browser-bar">
+                <div class="browser-dots" aria-hidden="true">
+                  <span class="browser-dot"></span>
+                  <span class="browser-dot"></span>
+                  <span class="browser-dot"></span>
+                </div>
+                <!-- Blue Dotted K Logo Mark -->
+                <svg width="16" height="16" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="5" r="2.2" fill="#2563eb"/>
+                  <circle cx="15" cy="5" r="2.2" fill="#2563eb"/>
+                  <circle cx="21" cy="5" r="2.2" fill="#2563eb"/>
+                  <circle cx="26" cy="5" r="2.2" fill="#2563eb"/>
+                  <circle cx="5" cy="10" r="2.2" fill="#2563eb"/>
+                  <circle cx="10" cy="10" r="2.2" fill="#2563eb"/>
+                  <circle cx="5" cy="15" r="2.2" fill="#2563eb"/>
+                  <circle cx="10" cy="15" r="2.2" fill="#2563eb"/>
+                  <circle cx="5" cy="20" r="2.2" fill="#2563eb"/>
+                  <circle cx="10" cy="20" r="2.2" fill="#2563eb"/>
+                  <circle cx="9" cy="25" r="2.2" fill="#2563eb"/>
+                  <circle cx="15" cy="25" r="2.2" fill="#2563eb"/>
+                  <circle cx="21" cy="25" r="2.2" fill="#2563eb"/>
+                  <circle cx="26" cy="25" r="2.2" fill="#2563eb"/>
+                </svg>
+              </div>
+              <div class="browser-body">
+                <canvas
+                  id="pictogram-canvas"
+                  class="pictogram-canvas"
+                  width="200"
+                  height="150"
+                  role="img"
+                  aria-label="Pixel-grid pictogram of a hand securely holding a document"
+                ></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing Call -->
+    <section id="get-started" class="closing">
+      <h2 class="closing__headline">
+        Ready to bring focus<br />to your job search?
+      </h2>
+      <a href="#scan" class="btn-dark closing__cta">Get started</a>
+      <div class="closing__dots-wrap">
+        <canvas
+          id="closing-dot-canvas"
+          class="closing__canvas"
+          role="img"
+          aria-label="Soft horizontal wave of grey dots"
+        ></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer" class="footer-wrap">
+    <div class="frame footer">
+      <span class="tick tick--hero tick--tl" aria-hidden="true"></span>
+      <span class="tick tick--hero tick--tr" aria-hidden="true"></span>
+
+      <div class="footer__col footer__col--brand">
+        <a href="#" class="brand" aria-label="Kubicle">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
+            <circle cx="3" cy="3" r="2.45"/>
+            <circle cx="27" cy="3" r="2.45"/>
+            <circle cx="3" cy="9" r="2.45"/>
+            <circle cx="21" cy="9" r="2.45"/>
+            <circle cx="3" cy="15" r="2.45"/>
+            <circle cx="9" cy="15" r="2.45"/>
+            <circle cx="15" cy="15" r="2.45"/>
+            <circle cx="3" cy="21" r="2.45"/>
+            <circle cx="21" cy="21" r="2.45"/>
+            <circle cx="3" cy="27" r="2.45"/>
+            <circle cx="27" cy="27" r="2.45"/>
+          </svg>
+          <span class="brand__wordmark">Kubicle</span>
+        </a>
+      </div>
+
+      <div class="footer__col footer__col--divided">
+        <h3 class="footer__heading">Explore</h3>
+        <ul class="footer__list">
+          <li><a href="#scan" class="footer__link">How it works</a></li>
+          <li><a href="#organize" class="footer__link">Features</a></li>
+          <li><a href="#save" class="footer__link">FAQs</a></li>
+          <li><a href="#footer" class="footer__link">Careers</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col footer__col--divided">
+        <h3 class="footer__heading">Legal</h3>
+        <ul class="footer__list">
+          <li><a href="#save" class="footer__link">Privacy</a></li>
+          <li><a href="#save" class="footer__link">Terms of Service</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col footer__col--right">
+        <ul class="footer__list footer__list--social">
+          <li><a href="#" class="footer__link">X (Twitter)</a></li>
+          <li><a href="#" class="footer__link">LinkedIn</a></li>
+          <li><a href="#" class="footer__link">Contact</a></li>
+        </ul>
+        <p class="footer__copyright">&copy; 2025 Kubicle. All rights reserved.</p>
+      </div>
+    </div>
+
+    <div class="frame footer-wordmark-window" aria-hidden="true">
+      <div class="footer-wordmark" id="footer-wordmark">Kubicle</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Enable JS motion classes only if reduced motion is not requested
+      if (!prefersReduced) {
+        document.documentElement.classList.add('js-anim');
+      }
+
+      /* ---------------------------------------------------------
+         1. On-Load Hero Plotter Sequence
+      --------------------------------------------------------- */
+      function runHeroEntrance() {
+        const rules = document.querySelectorAll('.hero__rule');
+        const lines = document.querySelectorAll('.hero__line');
+        const fades = document.querySelectorAll('.hero__fade');
+
+        if (prefersReduced) {
+          rules.forEach(el => el.classList.add('is-drawn'));
+          lines.forEach(el => el.classList.add('is-visible'));
+          fades.forEach(el => el.classList.add('is-visible'));
+          return;
+        }
+
+        requestAnimationFrame(() => {
+          rules.forEach(el => el.classList.add('is-drawn'));
+
+          if (lines[0]) setTimeout(() => lines[0].classList.add('is-visible'), 80);
+          if (lines[1]) setTimeout(() => lines[1].classList.add('is-visible'), 180);
+          if (lines[2]) setTimeout(() => lines[2].classList.add('is-visible'), 330);
+
+          setTimeout(() => {
+            fades.forEach(el => el.classList.add('is-visible'));
+          }, 500);
+        });
+      }
+
+      runHeroEntrance();
+
+      /* ---------------------------------------------------------
+         2. Hero Dot-Figure Canvas (Head & Shoulders Silhouette)
+      --------------------------------------------------------- */
+      function initHeroDotFigure() {
+        const canvas = document.getElementById('hero-dot-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let cols = 0;
+        let rows = 0;
+        const spacing = 8;
+        let grid = [];
+        let revealRow = prefersReduced ? 9999 : 0;
+        let startTime = null;
+        let animId = null;
+
+        // Deterministic pseudo-random for organic scatter at edges
+        function hash(x, y) {
+          const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+          return n - Math.floor(n);
+        }
+
+        function buildGrid() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(1, Math.floor(rect.width));
+          height = Math.max(1, Math.floor(rect.height));
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          cols = Math.ceil(width / spacing);
+          rows = Math.ceil(height / spacing);
+          grid = [];
+
+          // Center of silhouette slightly right of center
+          const cx = width * 0.56;
+          const headCy = height * 0.36;
+          const headR = Math.min(width, height) * 0.21;
+
+          // Shoulders ellipse
+          const shCy = height * 0.92;
+          const shRx = width * 0.52;
+          const shRy = height * 0.42;
+
+          for (let r = 0; r < rows; r++) {
+            const y = r * spacing + spacing * 0.5;
+            for (let c = 0; c < cols; c++) {
+              const x = c * spacing + spacing * 0.5;
+
+              // Distance to head circle
+              const dxH = x - cx;
+              const dyH = y - headCy;
+              const distH = Math.sqrt(dxH * dxH + dyH * dyH) / headR;
+
+              // Distance to shoulders ellipse
+              const dxS = (x - cx) / shRx;
+              const dyS = (y - shCy) / shRy;
+              const distS = Math.sqrt(dxS * dxS + dyS * dyS);
+
+              // Neck bridge
+              const inNeck = Math.abs(x - cx) < headR * 0.36 && y > headCy + headR * 0.7 && y < shCy - shRy * 0.55;
+
+              let density = 0;
+              if (distH <= 1.0) {
+                density = 1.0 - Math.max(0, (distH - 0.78) / 0.22) * 0.45;
+              } else if (distH <= 1.18) {
+                density = (1.18 - distH) / 0.18 * 0.35;
+              }
+
+              if (distS <= 1.05) {
+                const sDens = 1.0 - Math.max(0, (distS - 0.55) / 0.5);
+                density = Math.max(density, sDens);
+              }
+
+              if (inNeck) {
+                density = Math.max(density, 0.88);
+              }
+
+              // Fade & scatter toward bottom and right edge
+              const bottomFade = y > height * 0.72 ? 1 - (y - height * 0.72) / (height * 0.34) : 1;
+              const rightFade = x > width * 0.78 ? 1 - (x - width * 0.78) / (width * 0.28) : 1;
+              density *= Math.max(0, bottomFade) * Math.max(0, rightFade);
+
+              const rnd = hash(c, r);
+              if (density > 0.12 && rnd < density + 0.18) {
+                const radius = Math.max(1.1, Math.min(2.6, 1.2 + density * 1.4));
+                grid.push({ x, y, r, radius, alpha: Math.min(1, 0.35 + density * 0.65) });
+              }
+            }
+          }
+        }
+
+        function draw(now) {
+          ctx.clearRect(0, 0, width, height);
+
+          if (!prefersReduced) {
+            if (startTime === null) startTime = now;
+            const elapsed = now - startTime;
+            // Fill row by row over 900ms
+            const progress = Math.min(1, elapsed / 900);
+            revealRow = Math.floor(progress * (rows + 2));
+          } else {
+            revealRow = rows + 2;
+          }
+
+          ctx.fillStyle = '#2159d6';
+          for (let i = 0; i < grid.length; i++) {
+            const pt = grid[i];
+            if (pt.r <= revealRow) {
+              ctx.globalAlpha = pt.alpha;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+
+          if (!prefersReduced && revealRow <= rows) {
+            animId = requestAnimationFrame(draw);
+          }
+        }
+
+        buildGrid();
+        draw(performance.now());
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            buildGrid();
+            draw(performance.now());
+          });
+          ro.observe(canvas);
+        }
+      }
+
+      try { initHeroDotFigure(); } catch (e) {}
+
+      /* ---------------------------------------------------------
+         3. Save Band Pixel-Grid Pictogram (Hand + Document)
+      --------------------------------------------------------- */
+      let pictogramStarted = false;
+      function initPictogram(animateScan) {
+        const canvas = document.getElementById('pictogram-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // 20x15 pixel art grid: 1 = paper (#dddddd), 2 = hand (#171717)
+        const pattern = [
+          '......111111111.....',
+          '......1111111111....',
+          '......1111111111....',
+          '......1111111111....',
+          '......1111111111....',
+          '....221111111111....',
+          '...2222111111111....',
+          '...2222221111111....',
+          '...2222222111111....',
+          '....222222221111....',
+          '.....222222222......',
+          '......22222222......',
+          '.......222222.......',
+          '.......222222.......',
+          '.......222222.......'
+        ];
+
+        const cell = 10;
+        const cells = [];
+        for (let r = 0; r < pattern.length; r++) {
+          for (let c = 0; c < pattern[r].length; c++) {
+            const ch = pattern[r][c];
+            if (ch === '1' || ch === '2') {
+              cells.push({
+                x: c * cell,
+                y: r * cell,
+                color: ch === '2' ? '#171717' : '#dddddd'
+              });
+            }
+          }
+        }
+
+        if (!animateScan || prefersReduced) {
+          ctx.clearRect(0, 0, 200, 150);
+          cells.forEach(item => {
+            ctx.fillStyle = item.color;
+            ctx.fillRect(item.x + 1, item.y + 1, cell - 2, cell - 2);
+          });
+          return;
+        }
+
+        ctx.clearRect(0, 0, 200, 150);
+        let idx = 0;
+        const step = Math.max(1, Math.ceil(cells.length / 80));
+        function tick() {
+          for (let i = 0; i < step && idx < cells.length; i++, idx++) {
+            const item = cells[idx];
+            ctx.fillStyle = item.color;
+            ctx.fillRect(item.x + 1, item.y + 1, cell - 2, cell - 2);
+          }
+          if (idx < cells.length) {
+            setTimeout(tick, 6);
+          }
+        }
+        tick();
+      }
+
+      // Draw initial frame immediately so it's never blank
+      try { initPictogram(false); } catch (e) {}
+
+      /* ---------------------------------------------------------
+         4. Closing Dot Field Canvas
+      --------------------------------------------------------- */
+      function initClosingDots() {
+        const canvas = document.getElementById('closing-dot-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        function render() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.floor(rect.width));
+          const h = Math.max(1, Math.floor(rect.height));
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          ctx.clearRect(0, 0, w, h);
+          const step = 8;
+          ctx.fillStyle = '#cbd0d6';
+
+          for (let y = step; y < h - step; y += step) {
+            for (let x = step; x < w - step; x += step) {
+              const nx = x / w; // 0..1
+              const ny = y / h; // 0..1
+              // Horizontal envelope: dense in middle, thinning to nothing at ends
+              const envX = Math.sin(nx * Math.PI);
+              // Soft wave center
+              const waveY = 0.5 + 0.16 * Math.sin(nx * Math.PI * 2.5);
+              const distY = Math.abs(ny - waveY) / 0.42;
+              const envY = Math.max(0, 1 - distY);
+              const density = envX * envX * envY;
+
+              if (density > 0.08) {
+                const r = 1 + density * 1.4;
+                ctx.globalAlpha = Math.min(1, density * 1.15);
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        render();
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(render).observe(canvas);
+        }
+      }
+
+      try { initClosingDots(); } catch (e) {}
+
+      /* ---------------------------------------------------------
+         5. Scroll-Triggered Band Reveals
+      --------------------------------------------------------- */
+      function initScrollReveals() {
+        if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+          document.querySelectorAll('.band__header-rule').forEach(el => el.classList.add('is-drawn'));
+          document.querySelectorAll('.card, .timeline-node, .timeline-dots, .browser-window').forEach(el => el.classList.add('is-visible'));
+          document.querySelectorAll('.timeline-spine').forEach(el => el.classList.add('is-drawn'));
+          return;
+        }
+
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const band = entry.target;
+            const type = band.getAttribute('data-band');
+
+            const rule = band.querySelector('.band__header-rule');
+            if (rule) rule.classList.add('is-drawn');
+
+            if (type === 'scan') {
+              const cards = band.querySelectorAll('.card');
+              cards.forEach((card, i) => {
+                setTimeout(() => card.classList.add('is-visible'), 200 + i * 80);
+              });
+            } else if (type === 'organize') {
+              const spine = band.querySelector('.timeline-spine');
+              if (spine) spine.classList.add('is-drawn');
+              const nodes = band.querySelectorAll('.timeline-node');
+              const dots = band.querySelectorAll('.timeline-dots');
+              nodes.forEach((node, i) => {
+                setTimeout(() => {
+                  node.classList.add('is-visible');
+                  if (dots[i]) dots[i].classList.add('is-visible');
+                }, 120 + i * 90);
+              });
+            } else if (type === 'save') {
+              const win = band.querySelector('.browser-window');
+              if (win) win.classList.add('is-visible');
+              if (!pictogramStarted) {
+                pictogramStarted = true;
+                setTimeout(() => {
+                  try { initPictogram(true); } catch (e) {}
+                }, 350);
+              }
+            }
+
+            io.unobserve(band);
+          });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('[data-band]').forEach(el => io.observe(el));
+      }
+
+      try { initScrollReveals(); } catch (e) {}
+
+      /* ---------------------------------------------------------
+         6. Timeline Tab Interactivity
+      --------------------------------------------------------- */
+      const tabs = document.querySelectorAll('.timeline-tab');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.classList.remove('timeline-tab--active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('timeline-tab--active');
+          tab.setAttribute('aria-selected', 'true');
+        });
+      });
+
+      /* ---------------------------------------------------------
+         7. Footer Wordmark Scroll Lift (Last 300px of scroll)
+      --------------------------------------------------------- */
+      if (!prefersReduced) {
+        const wordmark = document.getElementById('footer-wordmark');
+        if (wordmark) {
+          function updateWordmark() {
+            const docHeight = document.documentElement.scrollHeight;
+            const winHeight = window.innerHeight;
+            const remaining = Math.max(0, docHeight - (window.scrollY + winHeight));
+            const progress = Math.max(0, Math.min(1, 1 - remaining / 300));
+            const translateY = (1 - progress) * 20;
+            wordmark.style.transform = 'translateY(' + translateY.toFixed(2) + 'px)';
+          }
+          window.addEventListener('scroll', updateWordmark, { passive: true });
+          window.addEventListener('resize', updateWordmark, { passive: true });
+          updateWordmark();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

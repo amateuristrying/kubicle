@@ -1,0 +1,30 @@
+name: Kubicle
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run test:integration
+      - run: npm audit --omit=dev --audit-level=high
+      - run: |
+          CUBIKAL_TEST_DB=1 PORT=3126 node scripts/start-local.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:3126/api/health
+          TEST_PORT=3126 npm run test:workspace
+      - run: bash infra/check-compose.sh
+      - run: bash infra/native-test.sh

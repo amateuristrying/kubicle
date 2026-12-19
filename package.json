@@ -1,0 +1,55 @@
+{
+  "name": "kubicle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "npm run build:api && next build --webpack && node scripts/static.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "node scripts/lint.mjs && prettier --check --single-quote --no-semi app server/*.ts lib e2e",
+    "test": "npm run build:api && node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "start": "HOSTNAME=0.0.0.0 PORT=3100 node .next/standalone/server.js",
+    "test:integration": "node --test tests/hosted.integration.mjs tests/gmail.integration.mjs",
+    "build:api": "tsc -p tsconfig.api.json",
+    "dev:local": "WATCHPACK_POLLING=1000 CUBIKAL_ENV=development CUBIKAL_MODE=local next dev --webpack -H 127.0.0.1 -p 3100",
+    "dev": "next dev --webpack -p 3100",
+    "start:local": "node scripts/start-local.mjs",
+    "test:e2e": "playwright test",
+    "test:workspace": "node --test tests/workspace.integration.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
+    "worker": "node scripts/worker.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-socket": "0.3.4",
+    "@electric-sql/pglite-tools": "0.5.3",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1193.0",
+    "@aws-sdk/client-sesv2": "3.1193.0",
+    "@aws-sdk/s3-request-presigner": "3.1193.0",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/tinos": "5.3.1",
+    "better-auth": "1.7.30",
+    "gsap": "3.15.1",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  }
+}
