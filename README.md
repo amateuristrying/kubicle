@@ -2,7 +2,7 @@
 
 Use Node 22.18 or later. Run `npm ci`, then `npm run dev:local`. The optimized local app uses `npm run build` and `npm run start:local`. Open [Kubicle](http://127.0.0.1:3100). Stop the running instance before changing builds or switching commands. Keep the private `.cubikal` directory. Kubicle retains the original database, cookie and `CUBIKAL_*` configuration names for compatibility. Never run two processes against the same embedded database.
 
-The existing developer accounts and local recovery keys continue to work on loopback. Use unique test credentials. Email and private PDF storage are enabled on the PostgreSQL deployment. Staging and production require explicit configuration and separate data stores. See [AWS.md](docs/AWS.md) for provisioning, permissions, operational costs, recovery, migration and deployment. See [Verification.md](docs/Verification.md) for test scope.
+The existing developer accounts and local recovery keys continue to work on loopback. Use unique test credentials. Email and private PDF storage are enabled on the PostgreSQL deployment. Staging and production require explicit configuration and separate data stores. See [AWS.md](docs/AWS.md) for provisioning, permissions, operational costs, recovery, migration and deployment. See [Verification.md](docs/Verification.md) for test scope. See [Beta-launch.md](docs/Beta-launch.md) for the hosting decision and the private beta checklist.
 
 ## Gmail and application timelines
 

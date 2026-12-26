@@ -482,6 +482,13 @@ export function Access({
               <ArrowRight />
             </button>
           </form>
+          {signup && (
+            <p className="consent">
+              By creating an account you agree to the{' '}
+              <a href="/terms">Terms of use</a> and{' '}
+              <a href="/privacy">Privacy policy</a>.
+            </p>
+          )}
           {mode === 'verify' && (
             <button
               className="link"
