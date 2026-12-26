@@ -3,7 +3,7 @@ set -euo pipefail
 # Validate a synthetic environment only. No containers or resources are created.
 if [[ -n "${COMPOSE_BIN:-}" ]];then cli=("$COMPOSE_BIN");else cli=(docker compose);fi
 export CUBIKAL_ENV=staging APP_HOST=staging.example.test APP_ORIGIN=https://staging.example.test
-export AWS_REGION=ap-south-1 SES_FROM=qa@example.test DOCUMENT_BUCKET=disposable-files BACKUP_BUCKET=disposable-backups
+export AWS_REGION=ap-south-1 SES_FROM=qa@example.test PRIVACY_EMAIL=privacy@example.test DOCUMENT_BUCKET=disposable-files BACKUP_BUCKET=disposable-backups
 for v in APP_ACCESS_KEY APP_SECRET_KEY BACKUP_ACCESS_KEY BACKUP_SECRET_KEY BETTER_AUTH_SECRET POSTGRES_PASSWORD RUNTIME_PASSWORD IDENTITY_PASSWORD WORKER_PASSWORD BACKUP_PASSWORD;do
  export "$v=$(openssl rand -hex 32)"
 done

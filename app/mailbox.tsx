@@ -615,6 +615,9 @@ export function Mailbox({
               from Profile or Google revokes it. Delete an application to remove
               its saved emails.
             </p>
+            <p className="muted">
+              <a href="/privacy">How Kubicle uses Gmail data</a>
+            </p>
             <div>
               <button
                 className="link"

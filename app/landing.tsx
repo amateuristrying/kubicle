@@ -485,6 +485,11 @@ export function Landing({
             {!signedIn && <a href={start}>Create account</a>}
           </div>
           <div>
+            <h3>Legal</h3>
+            <a href="/privacy">Privacy policy</a>
+            <a href="/terms">Terms of use</a>
+          </div>
+          <div>
             <a href="#top">
               Back to top <ArrowUp />
             </a>
